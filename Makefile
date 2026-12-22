@@ -1,4 +1,4 @@
-LANGS        := ro en ru de es ta bn hi fa tr zh sq it sv
+LANGS        := ro en ru de es ta bn hi fa tr zh sq it sv hu nl
 PDFS         := $(foreach lang,$(LANGS),book-$(lang).pdf)
 
 # Extra latexmk flags, e.g.:  make ro LATEXMKFLAGS=-gg   (force rebuild)
