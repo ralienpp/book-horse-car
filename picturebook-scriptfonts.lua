@@ -22,7 +22,9 @@ function pb_setup_script_fonts(lang)
     tex.print(bs.."setmainjfont"..ob..f.serif..cb)
     tex.print(bs.."setsansjfont"..ob..f.sans..cb)
   end
-  tex.print(bs.."newfontfamily"..ob..bs..lang.."font"..cb..ob..f.serif..cb)
-  tex.print(bs.."newfontfamily"..ob..bs..lang.."fontsf"..cb..ob..f.sans..cb)
+  -- Without Script=Arabic, the contextual letter forms are not applied and letters render unjoined.
+  local opts = pb_rtl_langs[lang] and "[Script=Arabic,Renderer=HarfBuzz]" or ""
+  tex.print(bs.."newfontfamily"..ob..bs..lang.."font"..cb..opts..ob..f.serif..cb)
+  tex.print(bs.."newfontfamily"..ob..bs..lang.."fontsf"..cb..opts..ob..f.sans..cb)
   tex.print(bs.."newfontfamily"..ob..bs..lang.."fonttt"..cb..ob..f.mono..cb)
 end
