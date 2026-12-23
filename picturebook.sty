@@ -849,6 +849,51 @@
 
 
 % ============================================================
+%  PDF METADATA
+%  The package sets no metadata of its own: the document supplies
+%  it, as with \bookfont / \booklang. Define any of these in the
+%  preamble (before \begin{document}):
+%    \booktitle    full title (overrides the translation-table title)
+%    \bookauthor, \booksubject, \bookkeywords, \bookwebsite
+%  \bookwebsite becomes the custom /Website Info-dict entry (the PDF
+%  standard has no website field); Creator/Producer/CreationDate/
+%  ModDate are filled in by the engine/hyperref.
+%  Without \booktitle, the title falls back to the loaded
+%  translation table's "title" + "subtitle" (pb_strings), so each
+%  edition still gets its own title in its own language. Fields
+%  that are not defined are simply omitted. The hypersetup runs
+%  at \begin{document} because hyperref is loaded after this
+%  package in main.tex / main-dual.tex.
+% ============================================================
+\newcommand{\pb@setpdfmetadata}{%
+  \ifdefined\hypersetup
+    \ifdefined\booktitle
+      \hypersetup{pdftitle=\booktitle}%
+    \else
+      \directlua{%
+        if pb_strings then
+          local BS = string.char(92)
+          local function esc(v)
+            return v:gsub(BS, BS..BS)
+          end
+          local title = pb_strings["title"] or ""
+          local subtitle = pb_strings["subtitle"] or ""
+          if subtitle:len() > 0 then title = title .. " --- " .. subtitle end
+          if title:len() > 0 then
+            tex.sprint(BS.."hypersetup{pdftitle={"..esc(title).."}}")
+          end
+        end
+      }%
+    \fi
+    \ifdefined\bookauthor\hypersetup{pdfauthor=\bookauthor}\fi
+    \ifdefined\booksubject\hypersetup{pdfsubject=\booksubject}\fi
+    \ifdefined\bookkeywords\hypersetup{pdfkeywords=\bookkeywords}\fi
+    \ifdefined\bookwebsite\hypersetup{pdfinfo={Website=\bookwebsite}}\fi
+  \fi
+}
+\AtBeginDocument{\pb@setpdfmetadata}
+
+% ============================================================
 %  END OF PACKAGE
 % ============================================================
 \endinput
